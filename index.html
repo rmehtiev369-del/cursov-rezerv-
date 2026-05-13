@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Дневник настроения — Хаос и порядок</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <div>
+            <h1>📊 Дневник настроения «Хаос и порядок»</h1>
+            <p class="subtitle" id="userDisplay"></p>
+        </div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <button id="themeToggle" class="theme-btn">🌙 Тёмная тема</button>
+            <div id="authButtons">
+                <button id="loginBtn" class="theme-btn">🔐 Войти</button>
+                <button id="registerBtn" class="theme-btn"> Регистрация</button>
+            </div>
+            <div id="userInfo" style="display: none;">
+                <span id="loggedUserEmail" style="margin-right: 10px;"></span>
+                <button id="logoutBtn" class="theme-btn">🚪 Выйти</button>
+            </div>
+        </div>
+    </header>
+
+    <main id="mainContent" style="display: none;">
+        <!-- Основной контент появляется только после входа -->
+        <section class="add-section">
+            <h2>Новая запись</h2>
+            <div class="form-group">
+                <label>Оценка настроения (1-5):</label>
+                <div class="mood-buttons">
+                    <button type="button" data-mood="1" class="mood-btn">😞 1</button>
+                    <button type="button" data-mood="2" class="mood-btn">😕 2</button>
+                    <button type="button" data-mood="3" class="mood-btn active">😐 3</button>
+                    <button type="button" data-mood="4" class="mood-btn">🙂 4</button>
+                    <button type="button" data-mood="5" class="mood-btn">😊 5</button>
+                </div>
+                <input type="hidden" id="moodValue" value="3">
+            </div>
+            <div class="form-group">
+                <label>Заметка (до 200 символов):</label>
+                <textarea id="note" rows="3" maxlength="200" placeholder="Что повлияло на настроение?..."></textarea>
+                <div class="char-counter">0 / 200</div>
+            </div>
+            <div class="form-group">
+                <label>Дата:</label>
+                <input type="date" id="entryDate">
+            </div>
+            <button id="addEntryBtn" class="btn btn-primary">💾 Сохранить запись</button>
+            <div id="toastMessage" class="toast"></div>
+        </section>
+
+        <section class="stats-section">
+            <h2>📈 Статистика</h2>
+            <div class="stats-grid">
+                <div class="stat-card"><div class="stat-label">Всего записей</div><div class="stat-value" id="totalCount">0</div></div>
+                <div class="stat-card"><div class="stat-label">Среднее настроение</div><div class="stat-value" id="avgMood">0</div></div>
+                <div class="stat-card"><div class="stat-label">Максимум</div><div class="stat-value" id="maxMood">0</div></div>
+                <div class="stat-card"><div class="stat-label">Минимум</div><div class="stat-value" id="minMood">0</div></div>
+            </div>
+            <div class="extra-stats">
+                <div class="stat-card"><div class="stat-label">Тренд (последние 7 дней)</div><div class="stat-value" id="trend">➡️ 0</div></div>
+                <div class="stat-card"><div class="stat-label">Лучший день недели (по настроению)</div><div class="stat-value" id="bestDay">—</div></div>
+                <div class="stat-card"><div class="stat-label">Самый активный день</div><div class="stat-value" id="mostActiveDay">—</div></div>
+                <div class="stat-card"><div class="stat-label">Эмоциональная сводка</div><div class="stat-value small" id="emotionalSummary">—</div></div>
+            </div>
+            <button id="refreshStatsBtn" class="btn btn-secondary">🔄 Обновить статистику</button>
+            <button id="consoleGraphBtn" class="btn btn-info">📊 Символьный график в консоль</button>
+        </section>
+
+        <section class="history-section">
+            <h2>📅 История записей</h2>
+            <div class="period-selector">
+                <label>Период:</label>
+                <input type="date" id="startDate"><span>—</span><input type="date" id="endDate">
+                <button id="filterBtn" class="btn btn-secondary">Показать</button>
+            </div>
+            <div id="historyList" class="history-list"></div>
+        </section>
+
+        <section class="chart-section">
+            <h2>📊 Динамика настроения (линейный график)</h2>
+            <canvas id="moodChart" width="800" height="300"></canvas>
+            <button id="updateChartBtn" class="btn btn-secondary">🔄 Обновить график</button>
+        </section>
+
+        <section class="pie-section">
+            <h2>Распределение настроений</h2>
+            <canvas id="pieChart" width="400" height="300"></canvas>
+            <button id="updatePieBtn" class="btn btn-secondary">🔄 Обновить диаграмму</button>
+        </section>
+
+        <section class="controls-section">
+            <button id="clearAllBtn" class="btn btn-danger">🗑️ Очистить всё</button>
+            <button id="sampleDataBtn" class="btn btn-info">Загрузить пример</button>
+        </section>
+    </main>
+
+    <div id="preLoginMessage" style="text-align: center; padding: 50px; background: white; border-radius: 20px; margin: 20px; display: none;">
+        <h2>Добро пожаловать!</h2>
+        <p>Пожалуйста, войдите или зарегистрируйтесь, чтобы начать вести дневник настроения.</p>
+    </div>
+
+    <!-- Модальное окно регистрации -->
+    <div id="registerModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" data-modal="registerModal">&times;</span>
+            <h3>Регистрация</h3>
+            <input type="email" id="regEmail" placeholder="Email" class="modal-input">
+            <input type="password" id="regPassword" placeholder="Пароль" class="modal-input">
+            <input type="text" id="regName" placeholder="Ваше имя" class="modal-input">
+            <button id="doRegisterBtn" class="btn-primary">Зарегистрироваться</button>
+            <p id="regMessage" class="modal-message"></p>
+        </div>
+    </div>
+
+    <!-- Модальное окно входа -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" data-modal="loginModal">&times;</span>
+            <h3>Вход</h3>
+            <input type="email" id="loginEmail" placeholder="Email" class="modal-input">
+            <input type="password" id="loginPassword" placeholder="Пароль" class="modal-input">
+            <button id="doLoginBtn" class="btn-primary">Войти</button>
+            <p id="loginMessage" class="modal-message"></p>
+        </div>
+    </div>
+
+    <footer>
+        <p>© 2026 Дневник настроения — отслеживай эмоции, заботься о себе 💙</p>
+    </footer>
+<script type="module" src="main.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</body>
+</html>
